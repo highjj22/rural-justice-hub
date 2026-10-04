@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep the public impact and field operations experiences on separate TanStack routes because their audiences and interaction density differ.
+- Persist field intake drafts in browser storage because agents must retain work through intermittent connectivity without requiring a backend.
