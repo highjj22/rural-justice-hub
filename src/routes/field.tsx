@@ -42,14 +42,50 @@ function FieldPage() {
   useEffect(() => { if (!recording) return; const timer = window.setInterval(() => setSeconds(s => s >= 179 ? 180 : s + 1), 1000); return () => window.clearInterval(timer); }, [recording]);
   const update = (key: keyof Draft, value: string) => setDraft(d => ({ ...d, [key]: value }));
 
+  const [queued, setQueued] = useState(0);
+  const [reference, setReference] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const flushing = useRef(false);
+  const flush = async () => {
+    if (flushing.current || !window.navigator.onLine) return;
+    flushing.current = true;
+    try {
+      let queue = readQueue();
+      while (queue.length) {
+        const item = queue[0];
+        const res = await submitCase({ data: item });
+        queue = readQueue().filter(q => q.clientId !== item.clientId);
+        writeQueue(queue);
+        if (item.clientId === lastId.current) setReference(res.reference);
+      }
+      setError(null);
+    } catch { setError("Couldn't reach the server. The case is saved on this tablet and will send automatically."); }
+    finally { flushing.current = false; setQueued(readQueue().length); }
+  };
+  const lastId = useRef<string | null>(null);
+  useEffect(() => { setQueued(readQueue().length); void flush(); const on = () => void flush(); window.addEventListener("online", on); return () => window.removeEventListener("online", on); }, []);
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draft.category) { setError("Pick a legal category."); return; }
+    if (draft.phone && !/^[6-9]\d{9}$/.test(draft.phone)) { setError("Enter a valid 10-digit Indian mobile number."); return; }
+    const item: CaseInput = { clientId: crypto.randomUUID(), ...draft };
+    lastId.current = item.clientId;
+    writeQueue([...readQueue(), item]);
+    setQueued(readQueue().length); setReference(null); setError(null);
+    setSubmitted(true); setDraft(emptyDraft); window.localStorage.removeItem("voqo-field-draft");
+    void flush();
+  };
+
   return <main className="min-h-screen bg-muted/50">
-    <header className="bg-primary text-primary-foreground"><div className="mx-auto grid min-h-20 max-w-[1440px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 sm:px-6"><div className="flex min-w-0 items-center gap-3"><Link to="/" aria-label="Back to portal selection" className="grid size-11 shrink-0 place-items-center rounded-md border border-primary-foreground/20"><ChevronLeft /></Link><div className="min-w-0"><h1 className="truncate text-lg font-bold">VOQO FIELD</h1></div></div><div className="flex shrink-0 items-center gap-2"><span className={`hidden items-center gap-2 rounded-full px-3 py-2 text-xs font-bold sm:flex ${online ? "bg-success/15 text-success" : "bg-warning/15 text-warning"}`}>{online ? <Signal className="size-4"/> : <CloudOff className="size-4"/>}{online ? "Online · synced" : "Offline · saving locally"}</span><Button variant="saffron" onClick={() => setLanguage(l => l === "en" ? "hi" : "en")}><Languages className="size-4" />{t.lang}</Button></div></div></header>
+    <header className="bg-primary text-primary-foreground"><div className="mx-auto grid min-h-20 max-w-[1440px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 sm:px-6"><div className="flex min-w-0 items-center gap-3"><Link to="/" aria-label="Back to portal selection" className="grid size-11 shrink-0 place-items-center rounded-md border border-primary-foreground/20"><ChevronLeft /></Link><div className="min-w-0"><h1 className="truncate text-lg font-bold">VOQO FIELD</h1></div></div><div className="flex shrink-0 items-center gap-2"><span className={`hidden items-center gap-2 rounded-full px-3 py-2 text-xs font-bold sm:flex ${online ? "bg-success/15 text-success" : "bg-warning/15 text-warning"}`}>{online ? <Signal className="size-4"/> : <CloudOff className="size-4"/>}{online ? (queued ? `Online · sending ${queued}` : "Online · synced") : `Offline · ${queued} waiting`}</span><Button variant="saffron" onClick={() => setLanguage(l => l === "en" ? "hi" : "en")}><Languages className="size-4" />{t.lang}</Button></div></div></header>
 
     <div className="mx-auto grid max-w-[1440px] gap-6 p-4 sm:p-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-      <form onSubmit={e => { e.preventDefault(); setSubmitted(true); window.localStorage.removeItem("voqo-field-draft"); }} className="space-y-6">
+      <form onSubmit={onSubmit} className="space-y-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 className="mt-2 text-3xl font-extrabold tracking-normal">{t.title}</h2></div><span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Check className="size-4 text-success" /> {t.saved}</span></div>
 
-        {submitted && <div role="status" className="flex items-center gap-3 rounded-lg border border-success/30 bg-success/10 p-4 text-sm font-semibold text-success"><Check /> Case submitted. Receipt is ready to print.</div>}
+        {submitted && <div role="status" className="flex items-center gap-3 rounded-lg border border-success/30 bg-success/10 p-4 text-sm font-semibold text-success"><Check /> {reference ? `Case sent to Voqo admins. Reference: ${reference}` : "Case saved on this tablet. It will send as soon as there's internet."}</div>}
+        {error && <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm font-semibold text-destructive">{error}</div>}
 
         <section className="rounded-lg border border-border bg-card p-5 sm:p-7"><div className="mb-6 flex items-center gap-3"><span className="grid size-8 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">1</span><h3 className="text-xl font-bold">{t.citizen}</h3></div><div className="grid gap-5 sm:grid-cols-2"><Field label={t.name}><input required value={draft.name} onChange={e=>update("name",e.target.value)} maxLength={100} className="h-13 w-full rounded-md border border-input bg-background px-4" /></Field><Field label={t.phone}><input value={draft.phone} onChange={e=>update("phone",e.target.value.replace(/[^0-9]/g,""))} inputMode="numeric" maxLength={10} className="h-13 w-full rounded-md border border-input bg-background px-4" /></Field><Field label={t.id}><input required value={draft.identifier} onChange={e=>update("identifier",e.target.value)} maxLength={20} placeholder="Aadhaar / ration card" className="h-13 w-full rounded-md border border-input bg-background px-4" /></Field><Field label={t.village}><input required value={draft.village} onChange={e=>update("village",e.target.value)} maxLength={100} className="h-13 w-full rounded-md border border-input bg-background px-4" /></Field><Field label={t.income}><select required value={draft.income} onChange={e=>update("income",e.target.value)} className="h-13 w-full rounded-md border border-input bg-background px-4"><option value="">Select bracket</option><option>Below ₹1 lakh</option><option>₹1–3 lakh</option><option>Above ₹3 lakh</option></select></Field></div><div className="mt-6"><span className="field-label">{t.category}</span><div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{["Land", "Labour", "Domestic", "Civil rights"].map(cat => <button type="button" key={cat} onClick={()=>update("category",cat)} className={`min-h-13 rounded-md border px-3 text-sm font-bold ${draft.category === cat ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background"}`}>{cat}</button>)}</div></div></section>
 
