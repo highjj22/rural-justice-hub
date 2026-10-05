@@ -2,6 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, ChevronLeft, CloudOff, FileText, Languages, Mic, Printer, Send, Signal, Upload, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { submitCase, type CaseInput } from "@/lib/cases.functions";
+
+const QUEUE_KEY = "voqo-field-queue";
+function readQueue(): CaseInput[] {
+  try { return JSON.parse(window.localStorage.getItem(QUEUE_KEY) ?? "[]") as CaseInput[]; } catch { return []; }
+}
+function writeQueue(q: CaseInput[]) { window.localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }
 
 export const Route = createFileRoute("/field")({
   head: () => ({ meta: [
