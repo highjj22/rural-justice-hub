@@ -1,17 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Scale } from "lucide-react";
+import logoAsset from "@/assets/aaass-logo.png.asset.json";
 
 export function Brand({ inverse = false }: { inverse?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-3" aria-label="Voqo home">
-      <span className={`grid size-10 place-items-center rounded-md ${inverse ? "bg-accent text-accent-foreground" : "bg-primary text-primary-foreground"}`}>
-        <Scale className="size-5" aria-hidden="true" />
-      </span>
-      <span className="leading-none">
-        <span className="block font-display text-xl font-bold tracking-normal">VOQO</span>
-        <span className={`mt-1 block text-[10px] font-bold uppercase tracking-[0.18em] ${inverse ? "text-hero-muted" : "text-muted-foreground"}`}>
-          Nyaya, within reach
-        </span>
+    <Link to="/" className="flex items-center" aria-label="AAASS home">
+      <span className={`flex h-16 w-24 items-center justify-center rounded-md px-2 py-1 ${inverse ? "bg-hero-foreground" : "bg-card"}`}>
+        <img src={logoAsset.url} alt="AAASS — Since 2026" width={551} height={574} className="h-full w-full object-contain" />
       </span>
     </Link>
   );
