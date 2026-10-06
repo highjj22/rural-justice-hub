@@ -9,9 +9,9 @@ import heroImage from "@/assets/voqo-kiosk-hero.jpg";
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "Voqo — Assisted Legal Access for India" },
-    { name: "description", content: "Choose Voqo's field portal for assisted case intake or explore measurable legal impact and pro-bono opportunities." },
-    { property: "og:title", content: "Voqo — Assisted Legal Access for India" },
+    { title: "AAASS — Assisted Legal Access for India" },
+    { name: "description", content: "Choose AAASS's field portal for assisted case intake or explore measurable legal impact and pro-bono opportunities." },
+    { property: "og:title", content: "AAASS — Assisted Legal Access for India" },
     { property: "og:description", content: "Last-mile legal access for India's underserved communities." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
@@ -36,7 +36,7 @@ function Index() {
         <div className="relative mx-auto w-full max-w-7xl px-5 pb-28 pt-40 lg:px-8">
           <p className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-hero-muted"><MapPin className="size-4 text-accent" /> Justice at the last mile</p>
           <h1 className="max-w-3xl font-display text-4xl font-extrabold leading-[1.08] tracking-normal sm:text-6xl lg:text-7xl">Legal help, within reach.</h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-hero-muted sm:text-lg">Voqo connects citizens without smartphones to trained field agents, legal aid, and a clear path to resolution.</p>
+          <p className="mt-6 max-w-xl text-base leading-7 text-hero-muted sm:text-lg">AAASS connects citizens without smartphones to trained field agents, legal aid, and a clear path to resolution.</p>
         </div>
       </section>
 

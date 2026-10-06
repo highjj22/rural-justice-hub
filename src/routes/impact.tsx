@@ -6,9 +6,9 @@ import heroImage from "@/assets/voqo-kiosk-hero.jpg";
 
 export const Route = createFileRoute("/impact")({
   head: () => ({ meta: [
-    { title: "Our Impact & Legal Network — Voqo" },
-    { name: "description", content: "See Voqo's last-mile legal impact and join the network of pro-bono lawyers and institutional partners." },
-    { property: "og:title", content: "Our Impact & Legal Network — Voqo" },
+    { title: "Our Impact & Legal Network — AAASS" },
+    { name: "description", content: "See AAASS's last-mile legal impact and join the network of pro-bono lawyers and institutional partners." },
+    { property: "og:title", content: "Our Impact & Legal Network — AAASS" },
     { property: "og:description", content: "Help bring assisted legal access to India's unconnected communities." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ]}), component: ImpactPage,
